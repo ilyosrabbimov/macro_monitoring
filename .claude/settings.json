@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -v \"~\\\\$\")",
+      "Read(//d/tmp/**)",
+      "Bash(unzip -q \"d:/CERR/projects/macro_manitoring/data/2. Андижон/0. Кафолат хати \\(Андижон\\).docx\" -d docx_extract)",
+      "Bash(python3 -c \"import docx; doc = docx.Document\\('d:/CERR/projects/macro_manitoring/data/2. Андижон/0. Кафолат хати \\(Андижон\\).docx'\\); print\\('\\\\n'.join\\([p.text for p in doc.paragraphs]\\)\\)\")",
+      "Bash(rm -rf /tmp/docx_extract)",
+      "Bash(mkdir -p /tmp/docx_extract)",
+      "Read(//tmp/**)",
+      "Bash(unzip -o \"d:/CERR/projects/macro_manitoring/data/2. Андижон/0. Кафолат хати \\(Андижон\\).docx\")",
+      "Bash(sed -n 's/<w:t>\\\\\\([^<]*\\\\\\)<\\\\/w:t>/\\\\1\\\\n/gp' word/document.xml)",
+      "Bash(start \"\" \"d:/CERR/projects/macro_manitoring/index.html\")"
+    ]
+  }
+}
