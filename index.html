@@ -459,6 +459,25 @@
   }
   .inf-blue .inf-limit { background: #DBEAFE; color: #1E3A8A; border-color: #93C5FD; }
 
+  /* ── TASK PROGRESS BADGE ─── */
+  .task-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff; border-radius: 10px;
+    padding: 6px 14px; cursor: default;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .task-badge-ring {
+    position: relative; width: 36px; height: 36px; flex-shrink: 0;
+  }
+  .task-badge-ring svg { width: 36px; height: 36px; transform: rotate(-90deg); }
+  .task-badge-ring .tb-pct {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 9px; font-weight: 700; color: #1E3A8A;
+  }
+  .task-badge-text { display: flex; flex-direction: column; gap: 1px; }
+  .task-badge-count { font-size: 15px; font-weight: 800; color: #1E3A8A; line-height: 1; }
+  .task-badge-label { font-size: 10px; color: #64748B; font-weight: 500; }
+
   /* ── QUARTER SWITCHER ─── */
   .quarter-bar {
     display: flex; align-items: center; justify-content: center;
@@ -670,6 +689,7 @@
           </svg>
           <div class="pct" style="color:#2563EB">75%</div>
         </div>
+        <div class="task-badge" id="tbadge-sec1"></div>
         <button class="toggle-btn" id="btn-sec1">▼</button>
       </div>
     </div>
@@ -778,6 +798,7 @@
           </svg>
           <div class="pct" style="color:#D97706">70%</div>
         </div>
+        <div class="task-badge" id="tbadge-sec2"></div>
         <button class="toggle-btn" id="btn-sec2">▼</button>
       </div>
     </div>
@@ -1087,6 +1108,7 @@
           </svg>
           <div class="pct" style="color:#059669">85%</div>
         </div>
+        <div class="task-badge" id="tbadge-sec3"></div>
         <button class="toggle-btn" id="btn-sec3">▼</button>
       </div>
     </div>
@@ -1278,6 +1300,7 @@
           </svg>
           <div class="pct" style="color:#7C3AED">90%</div>
         </div>
+        <div class="task-badge" id="tbadge-sec4"></div>
         <button class="toggle-btn" id="btn-sec4">▼</button>
       </div>
     </div>
@@ -1475,6 +1498,7 @@
           </svg>
           <div class="pct" style="color:#0891B2">80%</div>
         </div>
+        <div class="task-badge" id="tbadge-sec5"></div>
         <button class="toggle-btn" id="btn-sec5">▼</button>
       </div>
     </div>
@@ -1719,6 +1743,7 @@
           </svg>
           <div class="pct" style="color:#E11D48">65%</div>
         </div>
+        <div class="task-badge" id="tbadge-sec6"></div>
         <button class="toggle-btn" id="btn-sec6">▼</button>
       </div>
     </div>
@@ -2496,6 +2521,11 @@ function selectKpi(el, key) {
   });
 })();
 
+// Init task badges on load
+document.addEventListener('DOMContentLoaded', () => {
+  ['sec1','sec2','sec3','sec4','sec5','sec6'].forEach(renderTaskBadge);
+});
+
 function selectQuarter(el, key) {
   document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
   el.classList.add('active');
@@ -2525,11 +2555,30 @@ function openSection(id) {
   return false;
 }
 
+function renderTaskBadge(secId) {
+  const body = document.getElementById('body-' + secId);
+  const badge = document.getElementById('tbadge-' + secId);
+  if (!body || !badge) return;
+  const all  = body.querySelectorAll('.vtask-card, .task-item');
+  const done = body.querySelectorAll('.vtask-card-check.done, .task-checkbox.done');
+  const total = all.length, finished = done.length;
+  const pct = total ? Math.round(finished / total * 100) : 0;
+  const circ = 2 * Math.PI * 14; // r=14
+  const offset = circ - (pct / 100) * circ;
+  badge.innerHTML = `
+    <div class="task-badge-text">
+      <div class="task-badge-count">${finished}/${total}</div>
+      <div class="task-badge-label">вазифа</div>
+    </div>`;
+}
+
 function toggleTask(el) {
   const cb = el.querySelector('.task-checkbox');
   cb.classList.toggle('done');
   cb.classList.toggle('todo');
   cb.textContent = cb.classList.contains('done') ? '✓' : '';
+  const sec = el.closest('.section-block');
+  if (sec) renderTaskBadge(sec.id);
 }
 
 function toggleVtask(el) {
@@ -2538,10 +2587,14 @@ function toggleVtask(el) {
   const isDone = cb.classList.contains('done');
   if (isDone) {
     cb.classList.remove('done');
+    const sec = el.closest('.section-block');
+    if (sec) setTimeout(() => renderTaskBadge(sec.id), 0);
     cb.textContent = '';
   } else {
     cb.classList.add('done');
     cb.textContent = '✓';
+    const sec = el.closest('.section-block');
+    if (sec) setTimeout(() => renderTaskBadge(sec.id), 0);
   }
 }
 
